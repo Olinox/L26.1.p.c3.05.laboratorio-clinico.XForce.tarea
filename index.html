@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab-Clínico // Panel Administración</title>
+    <style>
+        :root {
+            --bg-principal: #f4f6f9;      /* Gris muy claro de fondo general */
+            --bg-tarjeta: #ffffff;        /* Blanco para los paneles */
+            --texto: #1e293b;             /* Azul oscuro/grisáceo para el texto principal */
+            --texto-secundario: #64748b;    /* Gris para etiquetas secundarias */
+            --acento-azul: #0070f3;       /* Azul brillante para botones principales */
+            --acento-verde: #10b981;      /* Verde esmeralda para estatus finalizados */
+            --borde: #cbd5e1;             /* Gris suave para los bordes */
+        }
+        
+        body {
+            background-color: var(--bg-principal);
+            color: var(--texto);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        header {
+            border-bottom: 2px solid var(--borde);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        h1 { margin: 0; font-size: 24px; color: var(--texto); }
+        .rol-tag { font-size: 12px; color: var(--texto-secundario); font-weight: 600; letter-spacing: 1px; }
+        
+        .contenedor-mbi {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        @media (min-width: 992px) {
+            .contenedor-mbi {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .panel {
+            background-color: var(--bg-tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+        
+        h2 { margin-top: 0; font-size: 18px; border-bottom: 1px solid var(--borde); padding-bottom: 8px; margin-bottom: 15px; }
+        
+        .grupo-formulario {
+            margin-bottom: 15px;
+        }
+        .grupo-formulario label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .grupo-formulario input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--borde);
+            border-radius: 4px;
+            box-sizing: border-box;
+            background-color: #ffffff;
+            color: var(--texto);
+        }
+        
+        .contenedor-checklist {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--borde);
+            border-radius: 4px;
+            padding: 10px;
+            margin-bottom: 15px;
+            background-color: #ffffff;
+        }
+        
+        .opcion-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        .opcion-check:last-child { border-bottom: none; }
+        .opcion-check input { width: 16px; height: 16px; cursor: pointer; }
+        
+        .zona-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 2px solid var(--borde);
+        }
+        
+        .btn-principal {
+            width: 100%;
+            background-color: var(--acento-azul);
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        .btn-principal:hover { background-color: #0051b3; }
+        
+        .btn-accion-secundaria {
+            background-color: transparent;
+            color: var(--acento-azul);
+            border: 1px solid var(--acento-azul);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        /* Contenedores de estadísticas requeridas */
+        .tarjeta-metrica-global {
+            background-color: #f8fafc;
+            border: 1px solid var(--borde);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .selector-analisis {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--borde);
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: var(--texto);
+            margin-bottom: 12px;
+        }
+        
+        .bloque-valores-estudio {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        
+        .sub-tarjeta-metrica {
+            background-color: #ffffff;
+            border: 1px solid var(--borde);
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .sub-tarjeta-metrica span {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--acento-azul);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+                <h1>SISTEMA DE GESTIÓN DE LABORATORIO CLÍNICO</h1>
+                <span class=\"rol-tag\">MÓDULO ADMINISTRATIVO (RECEPCIÓN Y ENTREGA)</span>
+            </div>
+            <button type="button" id="btn-abrir-modal-estudio" class="btn-accion-secundaria">➕ Agregar Nuevo Estudio</button>
+        </div>
+    </header>
+
+    <div class="contenedor-mbi">
+        <section class="panel">
+            <h2>📋 Registrar Nueva Orden de Examen</h2>
+            <form id="form-orden">
+                <div class="grupo-formulario">
+                    <label for="txt-nombre">Nombre Completo del Paciente:</label>
+                    <input type="text" id="txt-nombre" placeholder="Ej. Juan Pérez" required>
+                </div>
+                <div class="grupo-formulario">
+                    <label for="txt-cedula">Documento de Identidad (Cédula):</label>
+                    <input type="text" id="txt-cedula" placeholder="Ej. 12345678" required>
+                </div>
+                <div class="grupo-formulario">
+                    <label for="txt-celular">Número de Celular (WhatsApp):</label>
+                    <input type="text" id="txt-celular" placeholder="Ej. 584125555555" required>
+                </div>
+                
+                <label style="display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px;">Seleccione los Estudios a Realizar:</label>
+                <div id="contenedor-estudios-checklist" class="contenedor-checklist">
+                    </div>
+                
+                <div class="zona-total">
+                    <span>Total Neto a Cobrar:</span>
+                    <span>$<span id="lbl-total">0.00</span></span>
+                </div>
+                
+                <button type="submit" class="btn-principal">📥 Registrar Orden y Generar Factura</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>📊 Indicadores y Estadísticas del Laboratorio</h2>
+            
+            <div class="tarjeta-metrica-global">
+                <span style="font-weight: 600; font-size: 14px;">Porcentaje Global de Exámenes Finalizados:</span>
+                <span style="font-weight: bold; font-size: 16px; color: var(--acento-verde);"><span id="lbl-porcentaje-finalizados">0</span>%</span>
+            </div>
+
+            <div style="background-color: #f8fafc; border: 1px solid var(--borde); padding: 12px; border-radius: 6px; margin-bottom: 20px;">
+                <label for="cmb-estudio-estadistica" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px;">Seleccione un Estudio para Analizar:</label>
+                <select id="cmb-estudio-estadistica" class="selector-analisis">
+                    <option value="">-- Seleccione un estudio --</option>
+                </select>
+                
+                <div class="bloque-valores-estudio">
+                    <div class="sub-tarjeta-metrica">
+                        <label style="font-size: 11px; color: var(--texto-secundario); font-weight: 600;">Solicitudes</label>
+                        <span id="lbl-estudio-solicitudes">0</span>
+                    </div>
+                    <div class="sub-tarjeta-metrica">
+                        <label style="font-size: 11px; color: var(--texto-secundario); font-weight: 600;">Ingreso Total</label>
+                        <span>$<span id="lbl-estudio-ingresos">0.00</span></span>
+                    </div>
+                </div>
+                <div class="bloque-valores-estudio" style="grid-template-columns: 1fr; margin-top: 10px;">
+                    <div class="sub-tarjeta-metrica">
+                        <label style="font-size: 11px; color: var(--texto-secundario); font-weight: 600;">Promedio General de Resultados Numéricos</label>
+                        <span id="lbl-estudio-promedio" style="color: #e67e22;">0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <label for="cmb-dias-antiguedad" style="font-weight: 600; font-size: 13px; margin: 0;">Mostrar registros mayores a:</label>
+                <select id="cmb-dias-antiguedad" class="selector-analisis" style="max-width: 140px;">
+                    <option value="7" selected>7 días</option>
+                    <option value="14">14 días</option>
+                    <option value="30">30 días</option>
+                </select>
+            </div>
+            <div class="tarjeta-metrica-global" style="margin-bottom: 20px;">
+                <span style="font-weight: 600; font-size: 14px;">Registros con más de <span id="lbl-dias-antiguedad-texto">7</span> días en el sistema:</span>
+                <span style="font-weight: bold; font-size: 16px; color: var(--acento-azul);"><span id="lbl-conteo-antiguos">0</span></span>
+            </div>
+            <div id="lista-registros-antiguos"></div>
+
+            <h2>🖨️ Exámenes Finalizados (Listos para Impresión)</h2>
+            <div id="lista-finalizados">
+                </div>
+        </section>
+    </div>
+
+    <div id="modal-nuevo-estudio" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.4); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background-color: #ffffff; border: 1px solid var(--borde); border-radius: 8px; padding: 25px; width: 100%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin: 20px; box-sizing: border-box;">
+            <h3 style="margin-top: 0; margin-bottom: 15px; border-bottom: 1px solid var(--borde); padding-bottom: 8px; font-size: 18px;">Configurar Nuevo Estudio Médico</h3>
+            <form id="form-nuevo-estudio">
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px;">Código del Estudio:</label>
+                    <input type="text" id="txt-nuevo-estudio-codigo" placeholder="Ej. GLU, HEM, COL" style="background-color: #ffffff; border: 1px solid var(--borde); color: var(--texto); padding: 8px; border-radius: 4px; width: 100%; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 14px;">Nombre del Análisis:</label>
+                    <input type="text" id="txt-nuevo-estudio-nombre" placeholder="Ej. Glicemia Post-Prandial" required style="background-color: #ffffff; border: 1px solid var(--borde); color: var(--texto); padding: 8px; border-radius: 4px; width: 100%; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 14px;">Precio Monetario ($):</label>
+                    <input type="number" id="txt-nuevo-estudio-precio" step="0.01" placeholder="Ej. 15.50" required style="background-color: #ffffff; border: 1px solid var(--borde); color: var(--texto); padding: 8px; border-radius: 4px; width: 100%; box-sizing: border-box;">
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display: block; margin-bottom: 4px; font-weight: bold; font-size: 14px;">Valores de Referencia:</label>
+                    <input type="text" id="txt-nuevo-estudio-ref" placeholder="Ej. 10 - 45 mg/dL" required style="background-color: #ffffff; border: 1px solid var(--borde); color: var(--texto); padding: 8px; border-radius: 4px; width: 100%; box-sizing: border-box;">
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end; align-items: stretch; margin-top: 20px; width: 100%;">    
+                    <button type="button" id="btn-cancelar-estudio" style="flex: 1; max-width: 140px; height: 36px; line-height: 36px; box-sizing: border-box; text-align: center; background-color: #cbd5e1; color: #1e293b; border: none; padding: 0; margin: 0; border-radius: 4px; font-weight: bold; cursor: pointer; overflow: hidden;">
+                        Cancelar
+                    </button>                    
+                    <button type="submit" style="flex: 1; max-width: 140px; height: 36px; line-height: 36px; box-sizing: border-box; text-align: center; background-color: var(--acento-azul); color: #ffffff; border: none; padding: 0; margin: 0; border-radius: 4px; font-weight: bold; cursor: pointer; overflow: hidden;">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { Cl_vLaboratorio } from './dist/views/Cl_vLaboratorio.js';
+        new Cl_vLaboratorio();
+    </script>
+</body>
+</html>
